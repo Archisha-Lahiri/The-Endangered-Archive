@@ -1,6 +1,5 @@
-# Keeps a free Supabase project from pausing.
-# Free projects pause after 7 days without activity, so this reads one row
-# from the database every 3 days.
+# Sends a small database read every 2 days. Supabase may still pause projects
+# with low activity; this is a best-effort keep-alive, not an uptime guarantee.
 #
 # Needs two repository secrets (Settings → Secrets and variables → Actions):
 #   SUPABASE_URL       e.g. https://abcdefgh.supabase.co
@@ -11,7 +10,7 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: '0 9 */3 * *' # 09:00 UTC every 3 days
+    - cron: '0 9 */2 * *' # 09:00 UTC every 2 days
   workflow_dispatch: # lets you run it by hand from the Actions tab
 
 jobs:
@@ -24,16 +23,17 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "Supabase secrets are not set yet; skipping."
-            exit 0
+            echo "::error::Set SUPABASE_URL and SUPABASE_ANON_KEY in GitHub Actions secrets."
+            exit 1
           fi
-          status=$(curl -s -o response.json -w "%{http_code}" \
+          status=$(curl --silent --show-error --max-time 20 \
+            -o response.json -w "%{http_code}" \
             "$SUPABASE_URL/rest/v1/keep_alive?select=id&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY")
           echo "HTTP $status"
-          cat response.json
           if [ "$status" != "200" ]; then
-            echo "::error::Supabase did not answer with 200. The project may be paused, or the keep_alive table is missing."
+            echo "::error::Supabase returned HTTP $status. Check the project URL, key, table, and SELECT policy."
             exit 1
           fi
+          echo "Supabase keep-alive query succeeded."
