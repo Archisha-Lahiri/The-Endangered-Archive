@@ -6,6 +6,7 @@ import Continent from './pages/Continent'
 import Language from './pages/Language'
 import Community from './pages/Community'
 import History from './pages/History'
+import About from './pages/About'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/language/:slug" element={<Language />} />
         <Route path="/community" element={<Community />} />
         <Route path="/history" element={<History />} />
+        <Route path="/about" element={<About />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

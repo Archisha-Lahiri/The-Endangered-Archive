@@ -1,9 +1,19 @@
-// Reads a word aloud with the browser's built-in voice.
-// This is an approximation: replace it with real recordings of speakers when you have them.
+// Uses the most natural English voice available in the visitor's browser.
+// This is still a reading aid, not a substitute for a speaker's recording.
 export function speak(text) {
-  if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+  const synth = window.speechSynthesis
+  synth.cancel()
+
   const u = new SpeechSynthesisUtterance(text)
-  u.rate = 0.8
-  window.speechSynthesis.speak(u)
+  const voices = synth.getVoices()
+  const englishVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'))
+  u.voice = englishVoices.find((voice) => /natural|neural|samantha|google/i.test(voice.name))
+    || englishVoices.find((voice) => voice.default)
+    || englishVoices[0]
+    || null
+  u.rate = 0.88
+  u.pitch = 1.02
+  u.volume = 0.9
+  synth.speak(u)
 }

@@ -25,6 +25,7 @@ export default function Layout() {
           <NavLink to="/explore">Explore</NavLink>
           <NavLink to="/community">Community</NavLink>
           <NavLink to="/history">History</NavLink>
+          <NavLink to="/about">About</NavLink>
         </nav>
       </header>
 
@@ -34,6 +35,7 @@ export default function Layout() {
 
       <footer className="footer">
         <p>The Endangered Archive — a community museum of languages the world nearly lost.</p>
+        <p className="footer-credit">Created by <Link to="/about">Archisha Lahiri</Link></p>
       </footer>
 
       {adding && <AddLanguageModal onClose={() => setAdding(false)} />}

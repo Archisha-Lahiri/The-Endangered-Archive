@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import hero from '../assets/hero-archive.jpg'
 import ContinentMap from '../components/ContinentMap'
@@ -8,6 +8,7 @@ import { speak } from '../lib/speak'
 
 export default function Home() {
   const { openAdd } = useOutletContext()
+  const heroImage = useRef(null)
   const store = useStore()
   const languages = allLanguages(store)
 
@@ -15,6 +16,27 @@ export default function Home() {
   // Word of the day: the same word for everyone on a given date.
   const [index, setIndex] = useState(() => Math.floor(Date.now() / 86400000))
   const wotd = words[index % Math.max(words.length, 1)]
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) return
+
+    let frame = 0
+    const moveImage = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        if (heroImage.current) {
+          heroImage.current.style.setProperty('--parallax-y', `${Math.min(window.scrollY * 0.035, 18)}px`)
+        }
+      })
+    }
+
+    window.addEventListener('scroll', moveImage, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', moveImage)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
 
   const stats = [
     [languages.length, 'Languages archived'],
@@ -26,7 +48,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <img src={hero} alt="Woven textiles, carved figures and manuscripts of endangered language cultures" />
+        <img ref={heroImage} src={hero} alt="Woven textiles, carved figures and manuscripts of endangered language cultures" />
         <div className="hero-shade" />
         <div className="hero-text">
           <p className="kicker">every 14 days a language dies</p>
